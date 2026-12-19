@@ -1,9 +1,13 @@
 # Facebook Feed, Stories & Reels Blocker
 
+> A [Vanguard Arts](https://vanguardarts.vip/) project
+
 A Firefox extension that hides the Facebook **newsfeed**, **stories**, and
 **reels**, and redirects dedicated reel/story pages back to a clean home page —
 so Facebook stays usable (messages, groups, events, notifications) without the
 infinite doomscroll.
+
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
 ## What it blocks
 
@@ -16,7 +20,13 @@ infinite doomscroll.
 It works by running a `MutationObserver` that continuously re-scans the page,
 so content that Facebook lazy-loads *after* navigation is hidden too.
 
-## Install (during development)
+## Install
+
+This is a **browser extension**, not a desktop application — it is distributed
+as an XPI package that installs into Firefox (not through a system package
+manager). There is no `.deb` / `.rpm` / Flatpak / AppImage.
+
+### During development (temporary)
 
 1. Open `about:debugging` in Firefox.
 2. Click **This Firefox** → **Load Temporary Add-on…**.
@@ -24,39 +34,37 @@ so content that Facebook lazy-loads *after* navigation is hidden too.
 
 Temporary add-ons are removed when Firefox restarts.
 
-## Install (permanent, unsigned)
+### Permanent (unsigned, for personal use)
 
-The self-hosted auto-update below still requires a **signed** XPI to install in
+The self-hosted auto-update below requires a **signed** XPI to install in
 release Firefox. For personal use without Mozilla signing:
 
 1. Use Firefox **Developer Edition** or **Nightly**.
 2. Open `about:config`, set `xpinstall.signatures.required = false`.
 3. Load the extension, or install a built XPI directly.
 
-## Building
+### Permanent (signed)
 
-Requires `zip` and `python3`:
+Submit the built XPI to [addons.mozilla.org](https://addons.mozilla.org/) as a
+listed or unlisted (self-distributed) extension. Firefox then auto-updates from
+AMO, or from the self-hosted URL below if you keep the signed artifacts in this
+repo's Pages branch.
 
-```bash
-bash scripts/build.sh
-```
+## Launch
 
-This produces:
-
-- `dist/facebook-feed-blocker-<version>.xpi` — the installable package
-- `dist/updates.json` — the Firefox auto-update manifest
-
-Both are placed in `dist/`, which the release workflow publishes to
-[GitHub Pages](https://pages.github.com/).
+Once installed, the extension is always active on `facebook.com`. There is no
+separate "launch" step and no autostart entry — the toolbar button (`Feed
+Blocker`) toggles blocking on or off, with changes applying immediately to open
+Facebook tabs.
 
 ## Auto-updates (self-hosted)
 
-The manifest declares the extension id and an `update_url`:
+The manifest declares a stable extension id and an `update_url`:
 
 ```json
 "browser_specific_settings": {
   "gecko": {
-    "id": "facebook-feed-blocker@vanguardarts.org",
+    "id": "{7fef53ee-563e-4a99-8e95-bfb00feee49a}",
     "update_url": "https://vanguardarts.github.io/facebook-feed-blocker/updates.json"
   }
 }
@@ -68,7 +76,7 @@ Firefox checks this HTTPS URL for a newer version and installs the referenced
 ```json
 {
   "addons": {
-    "facebook-feed-blocker@vanguardarts.org": {
+    "{7fef53ee-563e-4a99-8e95-bfb00feee49a}": {
       "updates": [
         {
           "version": "1.1.0",
@@ -93,25 +101,18 @@ only thing you edit between releases is the `version` field.
    git push origin main --tags
    ```
 
-The GitHub Actions workflow then:
-
-- builds the `.xpi` and `updates.json`,
-- publishes them to the `gh-pages` branch, and
-- creates a GitHub Release with the `.xpi` attached.
+The GitHub Actions workflow then builds the `.xpi` and `updates.json`, publishes
+them to the `gh-pages` branch, and creates a GitHub Release with the `.xpi`
+attached.
 
 ### One-time Pages setup
 
-After the first push, enable Pages for the repo:
-
-1. **Settings → Pages**.
-2. Under **Build and deployment**, set **Source** to **Deploy from a branch**.
-3. Select the **gh-pages** branch, **/(root)**.
-4. Wait for the site to publish, then confirm
-   `https://vanguardarts.github.io/facebook-feed-blocker/updates.json` loads.
+1. **Settings → Pages** → **Source: Deploy from a branch** → **`gh-pages` / root**.
+2. Confirm `https://vanguardarts.github.io/facebook-feed-blocker/updates.json` loads.
 
 ### Signing (required for release Firefox)
 
-Release Firefox will only install XPI files signed by Mozilla. To sign:
+Release Firefox only installs XPI files signed by Mozilla. To sign:
 
 ```bash
 web-ext sign \
@@ -121,10 +122,18 @@ web-ext sign \
 ```
 
 Store the two secrets in **Settings → Secrets and variables → Actions** as
-`AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, then extend the workflow to run `web-ext
-sign` and publish the signed artifact instead of the unsigned one. Without
-signing, use Developer Edition / Nightly with
-`xpinstall.signatures.required = false`.
+`AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, then extend the workflow to run
+`web-ext sign` and publish the signed artifact instead of the unsigned one.
+
+## Building
+
+Requires `zip` and `python3`:
+
+```bash
+bash scripts/build.sh
+```
+
+Produces `dist/facebook-feed-blocker-<version>.xpi` and `dist/updates.json`.
 
 ## Project layout
 
@@ -134,6 +143,7 @@ signing, use Developer Edition / Nightly with
 ├── content.js             # blocking engine (MutationObserver)
 ├── popup.html             # toolbar toggle UI
 ├── popup.js               # toggle logic
+├── LICENSE                # GPL-3.0-only
 ├── scripts/
 │   └── build.sh           # builds .xpi + updates.json
 └── .github/
@@ -143,4 +153,12 @@ signing, use Developer Edition / Nightly with
 
 ## License
 
-Provided as-is for personal use.
+GPL-3.0-only — see [LICENSE](LICENSE).
+SPDX identifier: `GPL-3.0-only`.
+
+## Support
+
+Official site: <https://vanguardarts.vip/>.
+
+Support is provided **only** via the contact form at
+<https://vanguardarts.vip/contact>. There is no public support email address.
