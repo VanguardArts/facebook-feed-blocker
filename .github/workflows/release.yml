@@ -37,3 +37,36 @@ jobs:
         with:
           files: dist/*.xpi
           generate_release_notes: true
+
+  sign:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install web-ext
+        run: npm ci
+
+      - name: Detect AMO credentials
+        id: amo
+        run: echo "present=${{ secrets.AMO_JWT_ISSUER != '' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Sign extension (unlisted)
+        if: steps.amo.outputs.present == 'true'
+        env:
+          AMO_JWT_ISSUER: ${{ secrets.AMO_JWT_ISSUER }}
+          AMO_JWT_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: bash scripts/sign.sh
+
+      - name: Upload signed XPI
+        if: steps.amo.outputs.present == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: signed-xpi
+          path: dist/signed/*.xpi
