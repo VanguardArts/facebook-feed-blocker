@@ -1,0 +1,12 @@
+{
+  "addons": {
+    "facebook-feed-blocker@vanguardarts.org": {
+      "updates": [
+        {
+          "version": "1.0.0",
+          "update_link": "https://vanguardarts.github.io/facebook-feed-blocker/facebook-feed-blocker-1.0.0.xpi"
+        }
+      ]
+    }
+  }
+}
