@@ -1,0 +1,25 @@
+{
+  "manifest_version": 2,
+  "name": "Facebook Feed, Stories & Reels Blocker",
+  "version": "1.0.0",
+  "description": "Hides the Facebook newsfeed, stories, and reels so you can use Facebook without the endless scroll. Includes a toggle in the toolbar.",
+  "permissions": ["storage"],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "facebook-feed-blocker@vanguardarts.org",
+      "strict_min_version": "115.0",
+      "update_url": "https://vanguardarts.github.io/facebook-feed-blocker/updates.json"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.facebook.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_action": {
+    "default_title": "Feed Blocker",
+    "default_popup": "popup.html"
+  }
+}

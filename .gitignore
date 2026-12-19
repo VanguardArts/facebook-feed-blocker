@@ -1,0 +1,8 @@
+# Build artifacts
+dist/
+*.xpi
+*.zip
+
+# Python bytecode
+__pycache__/
+*.pyc

@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Feed Blocker</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+      }
+      body {
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        width: 230px;
+        margin: 0;
+        padding: 0;
+        background: #f0f2f5;
+      }
+      .card {
+        padding: 18px 16px 16px;
+      }
+      h1 {
+        font-size: 15px;
+        font-weight: 600;
+        margin: 0 0 14px;
+        color: #1c1e21;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .label {
+        font-size: 13px;
+        color: #1c1e21;
+      }
+      .sub {
+        font-size: 11px;
+        color: #65676b;
+        margin-top: 2px;
+      }
+      .switch {
+        position: relative;
+        display: inline-block;
+        width: 44px;
+        height: 24px;
+        flex: none;
+      }
+      .switch input {
+        opacity: 0;
+        width: 0;
+        height: 0;
+      }
+      .slider {
+        position: absolute;
+        cursor: pointer;
+        inset: 0;
+        background: #ccd0d5;
+        border-radius: 24px;
+        transition: 0.15s;
+      }
+      .slider::before {
+        content: "";
+        position: absolute;
+        height: 18px;
+        width: 18px;
+        left: 3px;
+        bottom: 3px;
+        background: #fff;
+        border-radius: 50%;
+        transition: 0.15s;
+      }
+      .switch input:checked + .slider {
+        background: #1877f2;
+      }
+      .switch input:checked + .slider::before {
+        transform: translateX(20px);
+      }
+      .hint {
+        margin-top: 14px;
+        font-size: 11px;
+        color: #65676b;
+        line-height: 1.4;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>Facebook Feed Blocker</h1>
+      <div class="row">
+        <div>
+          <div class="label">Block feed, stories &amp; reels</div>
+          <div class="sub" id="status">Active</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="toggle" />
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="hint">
+        Turn this off to temporarily see the feed again. Changes apply to open
+        Facebook tabs right away.
+      </div>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>
