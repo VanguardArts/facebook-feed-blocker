@@ -9,16 +9,32 @@ infinite doomscroll.
 
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0--only-blue.svg)](LICENSE)
 
+## Download
+
+- **Signed extension (standard Firefox):** attached to the latest release — [Releases](https://github.com/VanguardArts/facebook-feed-blocker/releases)
+- **Latest release page:** <https://github.com/VanguardArts/facebook-feed-blocker/releases>
+
+Grab `facebook-feed-blocker-<version>-signed.xpi` from the latest release, then
+in Firefox go to `about:addons` → gear menu → **Install Add-on From File…** and
+pick the file (or drag it onto a Firefox window).
+
+> Firefox Add-ons marketplace: this extension is currently distributed as an
+> **unlisted** (self-distributed) signed build, so it does not appear in
+> addons.mozilla.org search results. The GitHub Releases page is the intended
+> download location.
+
 ## What it blocks
 
-- The main newsfeed column (`[role="feed"]`)
+- The main newsfeed column (current home-feed posts: `[aria-posinset]`, plus `role="feed"` / `data-pagelet` fallbacks)
 - The stories tray and story/reel overlays
 - Reels and short-video units, including inline ones inside the feed
 - Navigation links pointing at `/reel/`, `/reels/`, `/stories/`, `/watch/`
 - Direct visits to `/reel/`, `/reels/`, and `/stories/` pages (redirected home)
 
-It works by running a `MutationObserver` that continuously re-scans the page,
-so content that Facebook lazy-loads *after* navigation is hidden too.
+Hiding is done with a single injected CSS rule (`display:none !important`) that
+matches Facebook's dynamically rendered posts, so content loaded *after*
+navigation is hidden too. A small `MutationObserver` handles the "feed hidden"
+note and reel/story URL redirects.
 
 ## Install
 
@@ -43,12 +59,14 @@ release Firefox. For personal use without Mozilla signing:
 2. Open `about:config`, set `xpinstall.signatures.required = false`.
 3. Load the extension, or install a built XPI directly.
 
-### Permanent (signed)
+### Permanent (signed — recommended)
 
-Submit the built XPI to [addons.mozilla.org](https://addons.mozilla.org/) as a
-listed or unlisted (self-distributed) extension. Firefox then auto-updates from
-AMO, or from the self-hosted URL below if you keep the signed artifacts in this
-repo's Pages branch.
+Download the signed XPI from the [latest release](https://github.com/VanguardArts/facebook-feed-blocker/releases)
+and install it via `about:addons` → gear → **Install Add-on From File…**.
+
+The build is signed through [addons.mozilla.org](https://addons.mozilla.org/) as
+an unlisted (self-distributed) extension. For a public marketplace listing, the
+extension would need a separate *listed* submission and AMO review.
 
 ## Launch
 
@@ -58,6 +76,10 @@ Blocker`) toggles blocking on or off, with changes applying immediately to open
 Facebook tabs.
 
 ## Auto-updates (self-hosted)
+
+> Note: the `gh-pages` deployment below (`updates.json` + unsigned `.xpi`) is
+> the internal auto-update feed — not the user-facing download. Users should
+> install the signed `.xpi` from the [latest release](https://github.com/VanguardArts/facebook-feed-blocker/releases).
 
 The manifest declares a stable extension id and an `update_url`:
 
@@ -102,8 +124,9 @@ only thing you edit between releases is the `version` field.
    ```
 
 The GitHub Actions workflow then builds the `.xpi` and `updates.json`, publishes
-them to the `gh-pages` branch, and creates a GitHub Release with the `.xpi`
-attached.
+them to the `gh-pages` branch, signs the extension with AMO (when the
+`AMO_JWT_ISSUER` / `AMO_JWT_SECRET` secrets are set), and creates a GitHub
+Release with the **signed** `.xpi` attached.
 
 ### One-time Pages setup
 
@@ -122,8 +145,8 @@ web-ext sign \
 ```
 
 Store the two secrets in **Settings → Secrets and variables → Actions** as
-`AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, then extend the workflow to run
-`web-ext sign` and publish the signed artifact instead of the unsigned one.
+`AMO_JWT_ISSUER` and `AMO_JWT_SECRET`. The `sign` job in the release workflow
+already runs on `v*` tags and attaches the signed XPI to the GitHub Release.
 
 ## Building
 
@@ -140,12 +163,13 @@ Produces `dist/facebook-feed-blocker-<version>.xpi` and `dist/updates.json`.
 ```
 .
 ├── manifest.json          # extension manifest + id + update_url
-├── content.js             # blocking engine (MutationObserver)
+├── content.js             # blocking engine (injected CSS + observer)
 ├── popup.html             # toolbar toggle UI
 ├── popup.js               # toggle logic
 ├── LICENSE                # GPL-3.0-only
 ├── scripts/
-│   └── build.sh           # builds .xpi + updates.json
+│   ├── build.sh           # builds .xpi + updates.json
+│   └── sign.sh            # signs via addons.mozilla.org
 └── .github/
     └── workflows/
         └── release.yml    # CI: build, publish Pages, create release

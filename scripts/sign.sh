@@ -18,11 +18,18 @@ for f in manifest.json content.js popup.html popup.js; do
 done
 
 mkdir -p dist/signed
+rm -f dist/signed/*.xpi
+
 npx web-ext sign \
   --source-dir "$STAGE" \
   --api-key "$AMO_JWT_ISSUER" \
   --api-secret "$AMO_JWT_SECRET" \
   --channel unlisted \
   --artifacts-dir dist/signed
+
+# Give the signed artifact a friendly, recognisable filename for release assets.
+VERSION="$(python3 -c 'import json;print(json.load(open("manifest.json"))["version"])')"
+SIGNED="$(ls -1 dist/signed/*.xpi | head -1)"
+cp "$SIGNED" "dist/signed/facebook-feed-blocker-${VERSION}-signed.xpi"
 
 echo "Signed XPI(s) written to dist/signed/"
